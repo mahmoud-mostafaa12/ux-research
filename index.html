@@ -1,60 +1,1220 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="no-js">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>بحث تصميم تجربة المستخدم</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d5c54">
+<meta name="description" content="بحث تصميم تجربة المستخدم: أثر دورة التحسين المستمر PDCA ومبادئ التصميم البصري على رضا المستخدمين عن واجهات الويب البسيطة.">
+<title>UXCODE — كود الواجهة</title>
 <style>
-body { font-family: system-ui, sans-serif; background:#f6f4ef; color:#22201c; margin:0; padding:18px; line-height:1.9; }
-h1 { font-size:22px; text-align:center; margin:10px 0 4px; }
-.intro { text-align:center; color:#6b6459; font-size:14px; margin-bottom:20px; }
-details { background:#fff; border:1px solid #e3ded4; border-radius:14px; padding:14px 16px; margin-bottom:12px; }
-summary { font-weight:700; font-size:16px; cursor:pointer; }
-summary::-webkit-details-marker { display:none; }
-details p { font-size:15px; margin:12px 0 0; }
-.src { color:#8a8175; font-size:13px; }
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#f4f2ec; --surface:#ffffff; --ink:#12211d; --muted:#586863; --line:#e3ddd0;
+  --brand:#0d5c54; --brand-2:#12786d; --brand-deep:#083b36; --brand-soft:#e7f0ed;
+  --accent:#bf6419; --accent-soft:#f8ecdf;
+  --r:18px; --r-sm:13px;
+  --sh:0 1px 2px rgba(16,38,33,.05), 0 10px 26px rgba(16,38,33,.07);
+  --maxw:660px;
+  --bar:56px;
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,"Droid Arabic Naskh",system-ui,-apple-system,sans-serif;
+  font-size:17px; line-height:1.9; -webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+h1,h2,h3,h4{margin:0; line-height:1.35; font-weight:800}
+p{margin:0 0 14px}
+p:last-child{margin-bottom:0}
+a{color:var(--brand); text-decoration:none}
+b,strong{font-weight:700}
+ul,ol{margin:0 0 14px; padding-inline-start:22px}
+li{margin:0 0 8px}
+li:last-child{margin-bottom:0}
+.skip{position:absolute; inset-inline-start:-9999px; top:0; background:#fff; padding:10px 14px; z-index:99}
+.skip:focus{inset-inline-start:8px; top:8px; border-radius:10px}
+:focus-visible{outline:3px solid #e9a15c; outline-offset:2px; border-radius:6px}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:50; height:var(--bar);
+  padding-top:env(safe-area-inset-top);
+  display:flex; align-items:center; gap:8px; padding-inline:10px;
+  background:rgba(255,255,255,.9); backdrop-filter:saturate(160%) blur(12px);
+  -webkit-backdrop-filter:saturate(160%) blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.tb-btn{
+  flex:none; width:44px; height:44px; display:grid; place-items:center;
+  border:1px solid var(--line); background:var(--surface); color:var(--brand-deep);
+  border-radius:12px; cursor:pointer; padding:0;
+}
+.tb-btn:active{background:var(--brand-soft)}
+.tb-btn svg{width:22px;height:22px;display:block}
+.tb-title{
+  flex:1; min-width:0; text-align:center; font-weight:800; font-size:15.5px;
+  color:var(--brand-deep); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.tb-spacer{flex:none; width:44px; height:44px}
+body[data-route="home"] .tb-back, body[data-route="home"] .tb-home{visibility:hidden}
+
+/* ---------- layout ---------- */
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 16px}
+main{display:block; min-height:60vh}
+.page{display:none}
+.page.active{display:block}
+@keyframes fade{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
+.pad{padding-top:22px; padding-bottom:34px}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative; overflow:hidden; color:#eef6f3;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(255,255,255,.13), transparent 55%),
+    radial-gradient(90% 70% at 0% 100%, rgba(0,0,0,.22), transparent 60%),
+    linear-gradient(158deg,#0f6a60 0%,#0a4a44 55%,#083b36 100%);
+  padding:26px 20px 30px;
+  border-radius:0 0 26px 26px;
+}
+.hero::after{
+  content:""; position:absolute; inset:0; pointer-events:none; opacity:.18;
+  background-image:linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px);
+  background-size:26px 26px;
+  -webkit-mask-image:radial-gradient(70% 60% at 85% 10%, #000, transparent 70%);
+  mask-image:radial-gradient(70% 60% at 85% 10%, #000, transparent 70%);
+}
+.hero > *{position:relative; z-index:1}
+.brandmark{
+  display:inline-flex; align-items:center; gap:8px;
+  font-size:12.5px; letter-spacing:.14em; font-weight:800; text-transform:uppercase;
+  color:#bfe3da; padding:6px 12px; border:1px solid rgba(255,255,255,.28);
+  border-radius:999px; background:rgba(255,255,255,.07);
+}
+.brandmark svg{width:16px;height:16px}
+.hero h1{
+  font-size:46px; line-height:1.05; margin:14px 0 6px; letter-spacing:.02em;
+  color:#fff;
+}
+.hero .sub{font-size:16.5px; color:#cfe6df; margin:0 0 4px; font-weight:600}
+.hero .paper{
+  font-size:14.5px; line-height:1.75; color:#a9cdc4; margin:12px 0 0;
+  border-inline-start:2px solid rgba(255,255,255,.25); padding-inline-start:12px;
+}
+.hero .meta{display:flex; flex-wrap:wrap; gap:6px; margin-top:16px}
+.pill{
+  font-size:12px; font-weight:700; padding:5px 11px; border-radius:999px;
+  background:rgba(255,255,255,.12); color:#dff0ea; border:1px solid rgba(255,255,255,.16);
+}
+
+/* ---------- big action buttons ---------- */
+.actions{display:grid; gap:12px; margin-top:16px}
+.action{
+  display:flex; align-items:center; gap:14px; min-height:66px; padding:13px 15px;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r);
+  box-shadow:var(--sh); color:inherit;
+}
+.action:active{transform:scale(.994); background:#fbfaf7}
+.action .ic{
+  flex:none; width:46px; height:46px; border-radius:13px; display:grid; place-items:center;
+  background:var(--brand-soft); color:var(--brand);
+}
+.action .ic svg{width:23px;height:23px}
+.action.primary{background:linear-gradient(150deg,#0f6a60,#0a4a44); border-color:transparent; color:#fff}
+.action.primary .ic{background:rgba(255,255,255,.15); color:#fff}
+.action.primary .tx span{color:#bfe0d8}
+.action .tx{flex:1; min-width:0}
+.action .tx b{display:block; font-size:16.5px; font-weight:800; line-height:1.5}
+.action .tx span{display:block; font-size:12.5px; color:var(--muted); line-height:1.6; margin-top:1px}
+.action .go{flex:none; color:var(--muted); opacity:.75}
+.action .go svg{width:18px;height:18px; display:block}
+.action.primary .go{color:#fff; opacity:.9}
+
+/* ---------- section headings ---------- */
+.kicker{
+  font-size:11.5px; font-weight:800; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--accent); margin:0 0 6px;
+}
+h2.block{font-size:23px; margin:0 0 6px; color:var(--brand-deep)}
+.lead{color:var(--muted); font-size:15px; margin:0 0 16px}
+.rule{height:1px; background:var(--line); border:0; margin:26px 0}
+
+/* ---------- question card ---------- */
+.qcard{
+  background:linear-gradient(150deg,#fff,#fbf8f2); border:1px solid var(--line);
+  border-radius:var(--r); padding:18px 18px 16px; box-shadow:var(--sh);
+}
+.qcard .q{font-size:19px; font-weight:800; line-height:1.7; color:var(--brand-deep); margin:6px 0 0}
+.qcard .note{font-size:13px; color:var(--muted); margin-top:10px}
+.qcard .note a{font-weight:700}
+
+/* ---------- part cards ---------- */
+.pgrid{display:grid; gap:12px}
+.pcard{
+  display:flex; align-items:center; gap:14px; padding:14px 15px; min-height:78px;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r);
+  box-shadow:var(--sh); color:inherit;
+}
+.pcard:active{background:#fbfaf7}
+.pcard .num{
+  flex:none; width:44px; height:44px; border-radius:13px; display:grid; place-items:center;
+  font-weight:800; font-size:18px; color:var(--brand); background:var(--brand-soft);
+  font-variant-numeric:tabular-nums;
+}
+.pcard .tx{flex:1; min-width:0}
+.pcard .tx b{display:block; font-size:16px; line-height:1.55}
+.pcard .tx span{display:block; font-size:12.5px; color:var(--muted); line-height:1.6; margin-top:2px}
+.pcard .go{flex:none; color:#b9b1a1}
+.pcard .go svg{width:18px;height:18px; display:block}
+
+/* ---------- article / parts ---------- */
+.art-head{padding:22px 0 6px}
+.art-head .n{
+  display:inline-block; font-size:12px; font-weight:800; letter-spacing:.1em;
+  color:var(--accent); background:var(--accent-soft); padding:4px 11px; border-radius:999px;
+}
+.art-head h1{font-size:26px; margin:10px 0 6px; color:var(--brand-deep); line-height:1.4}
+.art-head p{color:var(--muted); font-size:14px; margin:0}
+.chips{display:flex; gap:8px; overflow-x:auto; padding:14px 0 4px; scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none; font-size:12.5px; font-weight:700; color:var(--brand); background:var(--surface);
+  border:1px solid var(--line); border-radius:999px; padding:8px 13px; min-height:36px;
+  display:inline-flex; align-items:center; cursor:pointer;
+}
+.chip:active{background:var(--brand-soft)}
+.sec{margin:26px 0 0}
+.sec h3{font-size:18.5px; margin:0 0 8px; color:var(--brand-deep); line-height:1.5}
+.sec h3 .idx{color:var(--accent); font-variant-numeric:tabular-nums; margin-inline-end:6px}
+.sec p{color:#22322e}
+.callout{
+  background:var(--brand-soft); border:1px solid #d3e5e0; border-inline-start:4px solid var(--brand-2);
+  border-radius:var(--r-sm); padding:15px 16px; margin:24px 0 0;
+}
+.callout .lbl{font-size:11.5px; font-weight:800; letter-spacing:.12em; color:var(--brand); margin:0 0 6px; text-transform:uppercase}
+.callout p{margin:0; font-size:16px}
+.callout.alt{background:var(--accent-soft); border-color:#f0dcc6; border-inline-start-color:var(--accent)}
+.callout.alt .lbl{color:#9a4f11}
+
+/* ---------- tables ---------- */
+.tblwrap{
+  margin:16px 0 6px; border:1px solid var(--line); border-radius:var(--r-sm);
+  overflow-x:auto; -webkit-overflow-scrolling:touch; background:var(--surface);
+}
+table{border-collapse:collapse; width:100%; min-width:540px; font-size:14.5px; line-height:1.7}
+caption{caption-side:top; text-align:start; font-size:12.5px; font-weight:800; color:var(--muted); padding:10px 12px 0}
+th{background:#eef4f2; color:var(--brand-deep); text-align:start; font-weight:800; padding:11px 12px; border-bottom:1px solid var(--line)}
+td{padding:11px 12px; border-bottom:1px solid #efeae0; vertical-align:top; color:#22322e}
+tr:last-child td{border-bottom:0}
+.hint{font-size:12px; color:var(--muted); margin:6px 2px 0}
+
+/* ---------- terms ---------- */
+.terms{margin:14px 0 0; padding:0}
+.terms div{padding:12px 0; border-bottom:1px dashed var(--line)}
+.terms div:last-child{border-bottom:0}
+.terms dt{font-weight:800; color:var(--brand-deep); font-size:15.5px; margin:0 0 2px}
+.terms dd{margin:0; font-size:15px; color:#33433f}
+
+/* ---------- sources ---------- */
+.srclist{list-style:none; padding:0; margin:16px 0 0; counter-reset:src}
+.srclist li{
+  counter-increment:src; position:relative; padding:13px 15px; padding-inline-start:46px;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-sm);
+  margin:0 0 10px; font-size:14.5px; line-height:1.75;
+}
+.srclist li::before{
+  content:counter(src); position:absolute; inset-inline-start:12px; top:13px;
+  width:24px; height:24px; border-radius:8px; background:var(--brand-soft); color:var(--brand);
+  font-size:12px; font-weight:800; display:grid; place-items:center; line-height:1;
+}
+.srclist .t{display:block; font-weight:700; color:var(--brand-deep)}
+.srclist .m{display:block; color:var(--muted); font-size:13px; margin-top:2px}
+.srclist a{font-size:12.5px; font-weight:700; word-break:break-all}
+.srclist .en{direction:ltr; text-align:left; display:block; font-family:"Segoe UI",system-ui,sans-serif}
+
+/* ---------- page nav ---------- */
+.pagenav{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:28px}
+.pagenav a{
+  display:flex; flex-direction:column; justify-content:center; min-height:62px;
+  padding:11px 14px; background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--r-sm); box-shadow:var(--sh); color:inherit;
+}
+.pagenav a:active{background:#fbfaf7}
+.pagenav .dir{font-size:11.5px; font-weight:800; letter-spacing:.1em; color:var(--muted); display:flex; align-items:center; gap:5px}
+.pagenav .dir svg{width:13px;height:13px}
+.pagenav .lbl{font-size:14.5px; font-weight:800; color:var(--brand-deep); margin-top:2px; line-height:1.5}
+.pagenav .only{grid-column:1 / -1}
+
+/* ---------- footer ---------- */
+.sitefoot{
+  margin-top:34px; padding:22px 16px calc(26px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line); text-align:center; color:var(--muted); font-size:12.5px; line-height:1.8;
+}
+.sitefoot b{color:var(--brand-deep)}
+.sitefoot .links{display:flex; gap:14px; justify-content:center; margin-top:8px; flex-wrap:wrap}
+.sitefoot .links a{font-weight:700}
+
+/* ---------- about ---------- */
+.facts{display:grid; gap:10px; margin:14px 0 0}
+.fact{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-sm); padding:12px 14px}
+.fact dt{font-size:12px; font-weight:800; letter-spacing:.08em; color:var(--muted); margin:0 0 2px}
+.fact dd{margin:0; font-size:15px; font-weight:600}
+.team{list-style:none; padding:0; margin:10px 0 0}
+.team li{display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px dashed var(--line); font-size:15px}
+.team li:last-child{border-bottom:0}
+.team .p{color:var(--muted); font-size:13px; font-weight:700; flex:none}
+
+/* ---------- steps ---------- */
+ol.steps{counter-reset:st; list-style:none; padding:0; margin:14px 0 10px}
+ol.steps li{counter-increment:st; position:relative; padding-inline-start:36px; margin:0 0 12px; font-size:15.5px; line-height:1.85}
+ol.steps li::before{
+  content:counter(st); position:absolute; inset-inline-start:0; top:4px;
+  width:24px; height:24px; border-radius:50%; background:var(--brand); color:#fff;
+  font-size:12.5px; font-weight:800; display:grid; place-items:center;
+}
+
+/* ---------- anchors under sticky bar ---------- */
+.sec{scroll-margin-top:76px}
+
+@media (min-width:560px){
+  .hero h1{font-size:54px}
+  .actions{grid-template-columns:1fr 1fr}
+  .actions .action.primary{grid-column:1 / -1}
+  .pgrid{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important; scroll-behavior:auto!important}}
 </style>
+<noscript><style>.page{display:block!important}.tb-back{display:none}</style></noscript>
 </head>
-<body>
+<body data-route="home">
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+<header class="topbar">
+  <button class="tb-btn tb-back" id="backBtn" type="button" aria-label="رجوع">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
+  <div class="tb-title" id="barTitle">UXCODE</div>
+  <a class="tb-btn tb-home" href="#home" aria-label="الشاشة الرئيسية">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v9h14v-9"/></svg>
+  </a>
+</header>
+<main id="main">
+<!-- ================= HOME ================= -->
+<section class="page active" id="home" aria-label="الشاشة الرئيسية">
+  <div class="hero">
+    <span class="brandmark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8l-4 4 4 4"/><path d="M15 8l4 4-4 4"/></svg>
+      مشروع بحث دراسي
+    </span>
+    <h1>UXCODE</h1>
+    <p class="sub">كود الواجهة — بحث تصميم تجربة المستخدم</p>
+    <p class="paper">أثر تطبيق دورة التحسين المستمر (PDCA) ومبادئ التصميم البصري على رضا المستخدمين عن واجهات الويب البسيطة</p>
+    <div class="meta">
+      <span class="pill">الثاني الثانوي</span>
+      <span class="pill">مادة البرمجة</span>
+      <span class="pill">2026 / 2027</span>
+    </div>
+  </div>
 
-<h1>بحث: تصميم تجربة المستخدم</h1>
-<p class="intro">دوس على أي سؤال تشوف إجابته من البحث ومصدره.</p>
+  <div class="wrap">
+    <nav class="actions" aria-label="أقسام الموقع">
+      <a class="action primary" href="#parts">
+        <span class="ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 015.5 4H10v16H5.5A1.5 1.5 0 014 18.5z"/><path d="M14 4h4.5A1.5 1.5 0 0120 5.5v13a1.5 1.5 0 01-1.5 1.5H14z"/></svg>
+        </span>
+        <span class="tx"><b>ابدأ البحث</b><span>خمسة أجزاء، كل جزء في شاشة لوحده</span></span>
+        <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+      </a>
+      <a class="action" href="#intro">
+        <span class="ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 113.4 2.3c-.7.3-1 .9-1 1.6"/><path d="M12 17h.01"/></svg>
+        </span>
+        <span class="tx"><b>سؤال البحث</b><span>السؤال الرئيس والأسئلة الفرعية</span></span>
+        <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+      </a>
+      <a class="action" href="#sources">
+        <span class="ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/><path d="M8 13h8M8 17h5"/></svg>
+        </span>
+        <span class="tx"><b>المصادر والمراجع</b><span>قائمة المصادر كاملة كما في البحث</span></span>
+        <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+      </a>
+      <a class="action" href="#conclusion">
+        <span class="ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V6"/><path d="M4 19h16"/><path d="M8 16v-4M12 16V9M16 16v-6"/></svg>
+        </span>
+        <span class="tx"><b>النتائج والتوصيات</b><span>خلاصة البحث وما لم يغطه</span></span>
+        <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+      </a>
+      <a class="action" href="research.pdf" target="_blank" rel="noopener">
+        <span class="ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M5 18h14"/></svg>
+        </span>
+        <span class="tx"><b>ملف البحث كامل</b><span>نسخة PDF جاهزة للتسليم</span></span>
+        <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6H6v12h12v-4"/><path d="M14 4h6v6"/><path d="M20 4l-8 8"/></svg></span>
+      </a>
+    </nav>
 
-<details>
-<summary>السؤال الرئيس: إلى أي مدى يساعد تطبيق دورة PDCA على تحسين رضا المستخدمين عن واجهة ويب بسيطة؟</summary>
-<p>يساعد بشرط إن كل دورة تتعامل مع مشكلة واحدة، وتقيس رضا المستخدمين قبل التغيير وبعده بنفس المقياس. الدورة بتحوّل التحسين من رأي شخصي إلى خطوات متكررة: نلاحظ، نخطط، ننفّذ، نراجع.</p>
-<p class="src">المصدر: المقدمة والخاتمة.</p>
-</details>
+    <div class="pad">
+      <section aria-labelledby="h-q">
+        <p class="kicker">السؤال الرئيس</p>
+        <h2 class="block" id="h-q">عن إيه البحث؟</h2>
+        <div class="qcard">
+          <p class="q">إلى أي مدى يساعد تطبيق دورة التحسين المستمر (PDCA) على تحسين رضا المستخدمين عن واجهة ويب بسيطة مبنية بـ HTML وCSS وJavaScript؟</p>
+          <p class="note">البحث بيجاوب على السؤال ده في خمسة أجزاء، كل جزء يفتح السؤال اللي بعده. <a href="#intro">اقرأ المقدمة والأسئلة الفرعية</a></p>
+        </div>
+      </section>
 
-<details>
-<summary>١. ما وظيفة HTML وCSS وJavaScript، وكيف تتكامل البنية والمظهر والسلوك في واجهة واحدة؟</summary>
-<p>HTML يبني البنية (العناصر والمحتوى)، CSS تتحكم في المظهر (الألوان والمسافات والخطوط)، JavaScript تضيف السلوك (الاستجابة لضغطات المستخدم). التكامل معناه إن كل طبقة تعمل على حدة لكن النتيجة النهائية واجهة واحدة مفهومة للمستخدم.</p>
-<p class="src">المصدر: الجزء الأول.</p>
-</details>
+      <hr class="rule">
 
-<details>
-<summary>٢. كيف تساعد شخصية المستخدم والمخطط الهيكلي في تخطيط واجهة تناسب الفئة المستهدفة؟</summary>
-<p>شخصية المستخدم بتوضّح مين اللي بيستخدم الموقع وإيه احتياجاته، والمخطط الهيكلي بيرتب المحتوى في هرم واضح يبدأ بالأهم. الاتنين مع بعض بيمنعوا إننا نصمم على مزاجنا إحنا بدل مزاج المستخدم.</p>
-<p class="src">المصدر: الجزء الثاني.</p>
-</details>
+      <section aria-labelledby="h-parts">
+        <p class="kicker">الطريق</p>
+        <h2 class="block" id="h-parts">خمسة أجزاء بالترتيب</h2>
+        <p class="lead">كل جزء يبني على اللي قبله: من الطبقات الثلاث، للمستخدم، للشكل، للقياس، للتحسين المستمر.</p>
+        <div class="pgrid">
+          <a class="pcard" href="#part-1">
+            <span class="num">١</span>
+            <span class="tx"><b>البنية والمظهر والسلوك</b><span>HTML وCSS وJavaScript</span></span>
+            <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+          </a>
+          <a class="pcard" href="#part-2">
+            <span class="num">٢</span>
+            <span class="tx"><b>شخصية المستخدم والمخطط</b><span>لمن نبني الواجهة</span></span>
+            <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+          </a>
+          <a class="pcard" href="#part-3">
+            <span class="num">٣</span>
+            <span class="tx"><b>مبادئ CRAP</b><span>التباين والتكرار والمحاذاة والتقارب</span></span>
+            <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+          </a>
+          <a class="pcard" href="#part-4">
+            <span class="num">٤</span>
+            <span class="tx"><b>التقييم الكمي والنوعي</b><span>مقياس من كل نوع</span></span>
+            <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+          </a>
+          <a class="pcard" href="#part-5">
+            <span class="num">٥</span>
+            <span class="tx"><b>دورة PDCA</b><span>التحسين التكراري ورضا المستخدمين</span></span>
+            <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+          </a>
+        </div>
+      </section>
 
-<details>
-<summary>٣. ما أثر مبادئ CRAP في الشكل البصري وسهولة الاستخدام؟</summary>
-<p>مبادئ CRAP تنظّم انتباه المستخدم، ونسب التباين في WCAG تجعل الحكم على الوضوح قابلًا للقياس. وهي في جوهرها قواعد للوضوح لا للزينة: التقارب، والمحاذاة، والتكرار، والتباين.</p>
-<p class="src">المصدر: الجزء الثالث.</p>
-</details>
+      <hr class="rule">
 
-<details>
-<summary>٤. كيف تُختبر واجهة الويب مع مستخدمين حقيقيين، وكيف تُحوَّل نتائج الاختبار إلى تحسينات؟</summary>
-<p>الاختبار بيتم بمهام واقعية ومستخدمين من الفئة المستهدفة، وبنلاحظ فين بيتلخبطوا. النتائج بتتحول لمشاكل مرتبة حسب خطورتها، وكل مشكلة تدخل دورة PDCA لوحدها.</p>
-<p class="src">المصدر: الجزء الرابع.</p>
-</details>
+      <section aria-labelledby="h-how">
+        <p class="kicker">إزاي تتنقل</p>
+        <h2 class="block" id="h-how">الموقع ماشي بالخطوات</h2>
+        <ol class="steps">
+          <li><b>الشاشة الرئيسية</b> — منها تبدأ.</li>
+          <li><b>قائمة الأجزاء</b> — تختار الجزء اللي عايزه.</li>
+          <li><b>الجزء نفسه</b> — وفي آخره زر يودّيك للجزء اللي بعده، وفي الأعلى زر رجوع للقائمة.</li>
+        </ol>
+        <p class="hint">زر الرجوع اللي فوق في الموبايل شغال عادي، لأنه بيستخدم نفس مسار الصفحات.</p>
+      </section>
 
-<details>
-<summary>٥. كيف يمكن قياس أثر دورة PDCA على رضا المستخدمين وتحسين الصفحة ورفع رضا المستخدمين؟</summary>
-<p>مراحل PDCA تحوّل التحسين من إصلاح عشوائي إلى منهج قابل للتكرار، وقوة الدورة في قيودها: مشكلة واحدة، وتغيير واحد، ومقياس واحد قبل التنفيذ، وقرار مكتوب بسببه.</p>
-<p class="src">المصدر: الجزء الخامس، ص ١٩–٢١؛ والخاتمة، ص ٢٢.</p>
-</details>
+      <div class="pagenav">
+        <a class="only" href="#about">
+          <span class="dir">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>
+            بعد كده
+          </span>
+          <span class="lbl">عن البحث وفريق العمل</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
 
+<!-- ================= PARTS MENU ================= -->
+<section class="page" id="parts" aria-label="قائمة أجزاء البحث">
+  <div class="wrap">
+    <div class="art-head">
+      <span class="n">القائمة</span>
+      <h1>أجزاء البحث</h1>
+      <p>ابدأ من المقدمة، أو ادخل على أي جزء مباشرة.</p>
+    </div>
+
+    <div class="pgrid" style="margin-top:16px">
+      <a class="pcard" href="#intro">
+        <span class="num" style="background:var(--accent-soft); color:var(--accent)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 113.4 2.3c-.7.3-1 .9-1 1.6"/><path d="M12 17h.01"/></svg>
+        </span>
+        <span class="tx"><b>المقدمة</b><span>المشكلة والسؤال الرئيس والأسئلة الفرعية</span></span>
+        <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+      </a>
+      <a class="pcard" href="#part-1">
+        <span class="num">١</span>
+        <span class="tx"><b>البنية والمظهر والسلوك</b><span>وظيفة HTML وCSS وJavaScript</span></span>
+        <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+      </a>
+      <a class="pcard" href="#part-2">
+        <span class="num">٢</span>
+        <span class="tx"><b>شخصية المستخدم والمخطط الهيكلي</b><span>تخطيط الواجهة للفئة المستهدفة</span></span>
+        <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+      </a>
+      <a class="pcard" href="#part-3">
+        <span class="num">٣</span>
+        <span class="tx"><b>مبادئ CRAP وسهولة الاستخدام</b><span>التباين والتكرار والمحاذاة والتقارب</span></span>
+        <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+      </a>
+      <a class="pcard" href="#part-4">
+        <span class="num">٤</span>
+        <span class="tx"><b>التقييم الكمي والنوعي</b><span>مقياس واحد من كل نوع</span></span>
+        <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+      </a>
+      <a class="pcard" href="#part-5">
+        <span class="num">٥</span>
+        <span class="tx"><b>دورة PDCA والتحسين التكراري</b><span>رفع رضا المستخدمين</span></span>
+        <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+      </a>
+      <a class="pcard" href="#conclusion">
+        <span class="num" style="background:var(--accent-soft); color:var(--accent)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V6"/><path d="M4 19h16"/><path d="M8 16v-4M12 16V9M16 16v-6"/></svg>
+        </span>
+        <span class="tx"><b>الخاتمة</b><span>النتائج والتوصيات وما لم يغطه البحث</span></span>
+        <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+      </a>
+      <a class="pcard" href="#sources">
+        <span class="num" style="background:var(--accent-soft); color:var(--accent)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/></svg>
+        </span>
+        <span class="tx"><b>المصادر والمراجع</b><span>١٥ مصدرًا: كتب ومعايير ووثائق تقنية</span></span>
+        <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+      </a>
+    </div>
+
+    <div class="pagenav">
+      <a href="#home">
+        <span class="dir">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg>
+          رجوع
+        </span>
+        <span class="lbl">الشاشة الرئيسية</span>
+      </a>
+      <a href="#intro">
+        <span class="dir">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>
+          ابدأ من هنا
+        </span>
+        <span class="lbl">المقدمة</span>
+      </a>
+    </div>
+  </div>
+</section>
+<!-- ================= INTRO ================= -->
+<section class="page" id="intro" aria-label="المقدمة">
+  <div class="wrap">
+    <div class="art-head">
+      <span class="n">المقدمة</span>
+      <h1>المشكلة والسؤال</h1>
+      <p>من أين يبدأ البحث؟ وما السؤال الذي يحاول الإجابة عنه؟</p>
+    </div>
+
+    <div class="chips" aria-label="محاور المقدمة">
+      <button class="chip" type="button" data-scroll="s-intro-1">تمهيد</button>
+      <button class="chip" type="button" data-scroll="s-intro-2">مشكلة البحث</button>
+      <button class="chip" type="button" data-scroll="s-intro-3">السؤال الرئيس</button>
+      <button class="chip" type="button" data-scroll="s-intro-4">الأسئلة الفرعية</button>
+      <button class="chip" type="button" data-scroll="s-intro-5">الأهمية والمنهج</button>
+      <button class="chip" type="button" data-scroll="s-intro-6">المصطلحات</button>
+    </div>
+
+    <section class="sec" id="s-intro-1">
+      <h3>تمهيد</h3>
+      <p>يقضي طالب الثانوي ساعات كل يوم أمام واجهات رقمية: تطبيق المدرسة، ومحرك البحث، ومجموعة الصف، ونموذج تسليم الواجب. ولم يعد السؤال «هل نستخدم التقنية؟» بل: هل صُمّمت لنا أم نتكيّف نحن معها؟</p>
+      <p>هذا الشعور اليومي هو مادة «تصميم تجربة المستخدم»؛ مجال يبدو تقنيًا لأنه يتكلم عن HTML وCSS وJavaScript، لكن جوهره إنساني: كيف يقرأ الإنسان الشاشة، وأين يتوقف، ولماذا يغادر الصفحة في ثوانٍ.</p>
+    </section>
+
+    <section class="sec" id="s-intro-2">
+      <h3>مشكلة البحث</h3>
+      <p>دُرس الويب في المدارس غالبًا كتعليم أكواد: يحفظ الطالب الوسم والخاصية، ويخرج صفحة تعمل، لكنه لا يسأل: لمن هذه الصفحة؟ وهل ينجز صاحبها مهمته في ثلاث نقرات؟ فتخرج صفحات تعمل تقنيًا وتفشل إنسانيًا: نصوص متلاصقة، وأزرار لا يُعرف أين تنتهي، وقوائم طويلة بلا أولوية.</p>
+      <p>والجانب الثاني أن الحكم على التصميم يبقى ذوقيًا: «شكل جميل» أو «شكل قديم». والذوق لا يُدار به عمل جماعي ولا يُقاس به تحسّن. فالمشكلة مزدوجة: تعليم يغفل المستخدم، وحكم بلا معيار.</p>
+    </section>
+
+    <section class="sec" id="s-intro-3">
+      <h3>سؤال البحث الرئيس</h3>
+      <div class="qcard">
+        <p class="q">إلى أي مدى يساعد تطبيق دورة التحسين المستمر (PDCA) على تحسين رضا المستخدمين عن واجهة ويب بسيطة مبنية بـ HTML وCSS وJavaScript؟</p>
+      </div>
+    </section>
+
+    <section class="sec" id="s-intro-4">
+      <h3>أسئلة البحث الفرعية</h3>
+      <ol>
+        <li>ما وظيفة كل من HTML وCSS وJavaScript، وكيف تتكامل البنية والمظهر والسلوك في واجهة واحدة؟</li>
+        <li>كيف تساعد شخصية المستخدم والمخطط الهيكلي في تخطيط واجهة تناسب الفئة المستهدفة؟</li>
+        <li>ما أثر مبادئ CRAP في الشكل البصري وسهولة الاستخدام؟</li>
+        <li>كيف يُحكم على نجاح الموقع بمقياس كمي واحد ومقياس نوعي واحد؟</li>
+        <li>إلى أي مدى تساعد مراحل PDCA الأربع في تحسين الصفحة ورفع رضا المستخدمين؟</li>
+      </ol>
+      <p class="hint">كل سؤال من الخمسة له جزء مستقل في البحث، وكل جزء فيه تمهيد وخلاصة.</p>
+    </section>
+
+    <section class="sec" id="s-intro-5">
+      <h3>أهمية البحث ومنهجه وحدوده</h3>
+      <p><b>الأهمية:</b> الموضوع يربط مهارة تقنية يطلبها سوق العمل بقدرة الطالب على الحكم على ما يصنعه: من تعلم HTML وحده يبني صفحة ولا يدافع عن قرار من قراراتها، ومن يعرف لماذا وضع العنوان هنا وكيف سيقيس أثر تغييره يستقبل النقد بلا دفاع. وفي المدرسة الفائدة مباشرة: صفحات الأنشطة ونماذج التسجيل وإعلانات المعامل.</p>
+      <p><b>المنهج:</b> اعتمد البحث على المنهج الوصفي التحليلي، مدعومًا بتطبيق عملي محدود: بناء صفحة بالطبقات الثلاث، واستبيان قصير، واستطلاع مقارنة بين موقعين، وتطبيق دورة PDCA على صفحة تعليمية. ولا يقدّم أرقامًا من عينة كبيرة؛ فكل رقم فيه معيار منشور أو وصف لطريقة قياس.</p>
+      <p><b>الحدود:</b> يقتصر البحث على واجهات الويب البسيطة المبنية بـ HTML وCSS وJavaScript، ولا يمتد إلى تطبيقات الهاتف الأصلية إلا بالإشارة. ومستخدمه طالب المرحلة الثانوية، وأُنجز في الفصل الدراسي الأول من العام 2026/2027.</p>
+    </section>
+
+    <section class="sec" id="s-intro-6">
+      <h3>مصطلحات البحث</h3>
+      <dl class="terms">
+        <div><dt>تجربة المستخدم (UX)</dt><dd>مجموع ما يشعر به المستخدم ويتذكره من تعامله مع منتج أو خدمة: سهولة الاستخدام والفائدة والثقة.</dd></div>
+        <div><dt>واجهة المستخدم (UI)</dt><dd>الجزء المرئي الذي يتعامل معه المستخدم: النصوص والأزرار والألوان والمسافات، وهي جزء من التجربة لا كلها.</dd></div>
+        <div><dt>قابلية الاستخدام (Usability)</dt><dd>قدرة فئة محددة من المستخدمين على إنجاز أهداف محددة بفاعلية وكفاءة ورضا في سياق معين، كما تعرّفها ISO 9241-11.</dd></div>
+        <div><dt>البنية والمظهر والسلوك</dt><dd>تقسيم ثلاثي لصفحة الويب: HTML للبنية، وCSS للمظهر، وJavaScript للسلوك.</dd></div>
+        <div><dt>شخصية المستخدم والمخطط الهيكلي</dt><dd>وصف مختصر لمستخدم نموذجي يُكتب من بيانات لا من خيال، ورسم يحدد مواضع العناصر وأحجامها النسبية.</dd></div>
+      </dl>
+    </section>
+
+    <div class="pagenav">
+      <a href="#home">
+        <span class="dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg> رجوع</span>
+        <span class="lbl">الرئيسية</span>
+      </a>
+      <a href="#part-1">
+        <span class="dir">التالي <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+        <span class="lbl">الجزء الأول</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PART 1 ================= -->
+<section class="page" id="part-1" aria-label="الجزء الأول">
+  <div class="wrap">
+    <div class="art-head">
+      <span class="n">الجزء الأول</span>
+      <h1>البنية والمظهر والسلوك</h1>
+      <p>وظيفة HTML وCSS وJavaScript في بناء صفحة الويب</p>
+    </div>
+
+    <div class="chips" aria-label="محاور الجزء الأول">
+      <button class="chip" type="button" data-scroll="s1-1">تمهيد</button>
+      <button class="chip" type="button" data-scroll="s1-2">HTML</button>
+      <button class="chip" type="button" data-scroll="s1-3">CSS</button>
+      <button class="chip" type="button" data-scroll="s1-4">JavaScript</button>
+      <button class="chip" type="button" data-scroll="s1-5">التكامل</button>
+    </div>
+
+    <section class="sec" id="s1-1">
+      <h3><span class="idx">1-1</span> تمهيد: الصفحة كواجهة قبل أن تكون كودًا</h3>
+      <p>يبدأ كثير من الطلاب من الكود: أول وسم، ثم أول خاصية، ثم أول دالة، فتظهر صفحة على الشاشة فيشعر أنه أنجز. والشعور صحيح، لكنه ناقص: فما ظهر على الشاشة واجهة سيجلس أمامها إنسان آخر لم يشارك في كتابتها، وسيحكم عليها في ثوانٍ.</p>
+      <p>ويصف ستيف كروج هذا المستخدم بدقة تبدو ساخرة: لا يقرأ الصفحة بل يمسحها، ولا يبحث عن أفضل اختيار بل عن أول اختيار معقول، ويكره أن يتوقف ليفهم. ومن يكتب صفحة لمستخدم صبور يقرأ كل سطر يكتب صفحة لمستخدم غير موجود.</p>
+    </section>
+
+    <section class="sec" id="s1-2">
+      <h3><span class="idx">1-2</span> HTML: بنية المحتوى ومعناه</h3>
+      <p>HTML هي الطبقة الأولى، ووظيفتها أن تقول ما هي أجزاء المحتوى وما علاقة بعضها ببعض. حين نكتب عنصرًا للعنوان وآخر للفقرة وثالثًا للصورة، فنحن لا نطلب شكلًا بل نعلن معنى؛ ولهذا تُسمى لغة ترميز لا لغة برمجة: لا تحسب ولا تشترط، وإنما تصف.</p>
+      <p>والفرق بين البنية الدالة والبنية العامة لا يظهر في الشكل بل في ثلاث حالات: قارئ الشاشة، الذي يتخطى قائمة التنقل ويقفز إلى المتن إن كانت الأجزاء معلَّمة بأسمائها؛ ومحرك البحث، الذي يعرف من العناوين أي جزء متن وأي جزء ملحق؛ وأنت بعد شهر، حين لا تجد إلا عناصر متشابهة.</p>
+      <p>ومعها تفاصيل تُنسى: عنوان رئيس واحد ثم عناوين فرعية، ويُختار المستوى بالمعنى لا بالحجم؛ والنص البديل يصف وظيفة الصورة لا شكلها، والصورة الزخرفية يُعلن أنها زخرفة حتى يتخطاها قارئ الشاشة.</p>
+    </section>
+
+    <section class="sec" id="s1-3">
+      <h3><span class="idx">1-3</span> CSS: المظهر وفصل المسؤوليات</h3>
+      <p>CSS هي طبقة المظهر: الخط والحجم واللون والمسافات والموضع. وأهم ما تفعله ليس جمال الصفحة بل فصل قرار الشكل عن قرار المحتوى: فقبلها كان التنسيق يُكتب داخل العنصر، فتغيير لون العناوين في موقع من مئة صفحة يعني مئة تعديل.</p>
+      <p>وتعمل بقواعد: محدِّد يختار العناصر ثم تصريحات تحدد التغيير. ويحكمها الوراثة والتتابع: بعض الخصائص تنتقل من الأب إلى الأبناء كالخط واللون، وبعضها لا كالحدود، وحين تتعارض قاعدتان يفوز الأقرب والأكثر تحديدًا.</p>
+      <p>واللون وظيفته معلوماتية قبل أن يكون زينة، ولهذا لا يُحمَّل اللون وحده معلومة: فالحقل الذي فيه خطأ لا يكفيه إطار أحمر، بل يحتاج نصًا يوضح الخطأ. والخط العربي يحتاج حجمًا أكبر ومسافة أسطر أوسع، وكثير من الصفحات العربية تبدو مزدحمة لتلاصق أسطرها لا لكثرة محتواها. والتجاوب أن تتكيف الصفحة مع عرض الشاشة: وحدات نسبية، وصور تأخذ عرض أبيها، وقاعدة تحوّل العمودين إلى عمود على الهاتف.</p>
+    </section>
+
+    <section class="sec" id="s1-4">
+      <h3><span class="idx">1-4</span> JavaScript: السلوك والاستجابة</h3>
+      <p>JavaScript هي طبقة السلوك: تجعل الصفحة تستجيب لأفعال المستخدم. والفرق بين الطبقات في جملة واحدة: HTML يقول ما هذا، وCSS يقول كيف يبدو، وJavaScript يقول ماذا يحدث حين يفعل المستخدم شيئًا.</p>
+      <p>والفكرة فيها حدث واستجابة: شيء يقع فيُنفَّذ كود مربوط به. والمطلوب الأول في المشروع صفحة فيها عنوان وفقرة وصورة وزر يغيّر نصًا، وهذا يكفي لبيان الفكرة: الزر لا يفعل شيئًا بنفسه، بل يخبر الصفحة أن حدثًا وقع. والمهم أن يرى المستخدم أثر فعله، لأن تفاعلًا لا يظهر على الشاشة لا قيمة له ولو كان الكود صحيحًا.</p>
+    </section>
+
+    <section class="sec" id="s1-5">
+      <h3><span class="idx">1-5</span> التكامل: صفحة واحدة بثلاث طبقات</h3>
+      <p>نأخذ صفحة المشروع نفسها. في البنية: عنوان، ثم فقرة قصيرة، ثم صورة بنصها البديل، ثم زر يدل نصه على فعله، بلا تنسيق. والسؤال الذي يكشف سلامة البنية: لو قرأ إنسان الملف دون أن يفتحه في المتصفح، هل يفهم أجزاء الصفحة؟</p>
+      <p>وفي المظهر: خط ومسافة أسطر، وصورة لا تتجاوز عرض الشاشة، وزر له مساحة داخلية وتباين. وفي السلوك: ربط الزر بحدث يغيّر نص الفقرة ويقول للمستخدم إن ضغطته أحدثت أثرًا.</p>
+      <p>والملاحظة التي تستحق التوقف أن الطبقة التي يراها المستخدم أكثر هي التي يقل فيها الكود؛ لكن أهم قرار في الصفحة من وجهة نظره قرار البنية: هل وجد ما جاء من أجله حيث توقعه؟</p>
+    </section>
+
+    <div class="callout">
+      <p class="lbl">خلاصة الجزء الأول</p>
+      <p>HTML تمنح المحتوى معناه، وCSS تحوّله إلى واجهة تمسحها العين بسرعة، وJavaScript مسؤولة عن السلوك. والطبقات الثلاث ليست تقسيمًا تقنيًا للراحة، بل تقسيم يخدم المستخدم في سرعة ظهور المحتوى وثبات التصرف وسهولة تصحيح الخطأ. ويبقى سؤال: نبني هذه الطبقات لمن؟</p>
+    </div>
+
+    <div class="pagenav">
+      <a href="#intro">
+        <span class="dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg> السابق</span>
+        <span class="lbl">المقدمة</span>
+      </a>
+      <a href="#part-2">
+        <span class="dir">التالي <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+        <span class="lbl">الجزء الثاني</span>
+      </a>
+    </div>
+  </div>
+</section>
+<!-- ================= PART 2 ================= -->
+<section class="page" id="part-2" aria-label="الجزء الثاني">
+  <div class="wrap">
+    <div class="art-head">
+      <span class="n">الجزء الثاني</span>
+      <h1>شخصية المستخدم والمخطط الهيكلي</h1>
+      <p>تخطيط الواجهة للفئة المستهدفة: من نصمّم له في الحقيقة؟</p>
+    </div>
+
+    <div class="chips" aria-label="محاور الجزء الثاني">
+      <button class="chip" type="button" data-scroll="s2-1">تمهيد</button>
+      <button class="chip" type="button" data-scroll="s2-2">الشخصية</button>
+      <button class="chip" type="button" data-scroll="s2-3">الاستبيان</button>
+      <button class="chip" type="button" data-scroll="s2-4">قراءة البيانات</button>
+      <button class="chip" type="button" data-scroll="s2-5">المخطط</button>
+    </div>
+
+    <section class="sec" id="s2-1">
+      <h3><span class="idx">2-1</span> تمهيد: من نصمّم له في الحقيقة؟</h3>
+      <p>حين يطلب المعلم من الطالب أن يصمم صفحة، يبدأ الطالب من نفسه: ألوان تعجبه، وصورة يحبها، وجملة يفهمها هو، فتخرج صفحة جميلة لشخص واحد هو مصممها. وهذه مشكلة منهجية لا أخلاقية: التصميم قرار يُتخذ لصالح مستخدم آخر، ومن لا يعرفه لا يدافع عن قراراته إلا بجملة «هذا يعجبني». ولهذا يبدأ العمل بسؤالين قبل الكود: لمن هذه الواجهة؟ وكيف سيستخدمها؟</p>
+    </section>
+
+    <section class="sec" id="s2-2">
+      <h3><span class="idx">2-2</span> شخصية المستخدم: وصف مكتوب لمن لم نقابله بعد</h3>
+      <p>شخصية المستخدم وصف مختصر لشخص نموذجي يمثل فئة، يُكتب في بطاقة صغيرة ويُستعمل في كل قرار لاحق. انتشرت بفضل آلان كوبر، الذي لاحظ أن الفرق تناقش «المستخدم» ككائن مجهول فيغلب صوت المدير؛ أما حين يكون له اسم وصفة وهدف، يتغير السؤال من «هل يعجبنا؟» إلى «هل يخدم هذا الشخص؟».</p>
+      <p>وفيها خمسة عناصر: من هو، وهدفه من الواجهة، وما يفعله الآن بدلًا منها، وما يعوقه، وكيف يستخدم الإنترنت من حيث الجهاز والوقت والظرف. ومثال من المدرسة: طالب في الثاني الثانوي يفتح صفحة النشاط من هاتفه في الفسحة، وهدفه أن يعرف الموعد والمكان في أقل من دقيقة، وعائقه شاشة صغيرة وشبكة ضعيفة؛ هذا الوصف يحسم قرارات كثيرة دفعة واحدة.</p>
+      <p>والبيانات تأتي من استبيان قصير وملاحظة مباشرة ومصادر منشورة. وأكثر ما يفسد الشخصية أن تُكتب من خيال المصمم، أو أن تُكتب ثم تُنسى؛ وعلامة استعمالها أن يُقال في مراجعة التصميم: «هذه الشخصية تفتح الصفحة من الهاتف، فالخط صغير عليها».</p>
+    </section>
+
+    <section class="sec" id="s2-3">
+      <h3><span class="idx">2-3</span> الاستبيان القصير: كيف نسأل فنحصل على إجابة تنفع؟</h3>
+      <p>الاستبيان الإلكتروني أسرع وسيلة لجمع بيانات، وهو مطلب في المشروع: خمسة أسئلة عن المواقع التي يزورها المشاركون وأغراض التصفح والجهاز، وإجابات من خمسة إلى عشرة أشخاص. وهو أداة سهلة الصنع صعبة الإتقان، فصياغة السؤال قرار تصميمي.</p>
+      <p>وسؤال واحد لفكرة واحدة: «هل تجد المواقع سهلة وسريعة؟» لا يُجاب، لأن من يقول «لا» لا نعرف هل يقصد السهولة أم السرعة. والخيارات متكافئة وفيها خيار لمن لا ينطبق عليه السؤال، ويتجنب السؤال الموجّه، ومعظم الأسئلة مغلقة مع سؤال أو سؤالين مفتوحين يعطيان لغة المستخدم نفسها.</p>
+      <p>وعلى هذا تُصاغ الأسئلة الخمسة: أكثر موقعين يزورهما المشارك، والغرض الأول من التصفح، والجهاز الأكثر استعمالًا، والوقت التقريبي، وأكبر صعوبة واجهها. وكلها وصفية لا آراء، لأن سؤال المستخدم عن رأيه قبل معرفة سياقه يعطينا رأيًا معلقًا في الهواء.</p>
+    </section>
+
+    <section class="sec" id="s2-4">
+      <h3><span class="idx">2-4</span> من الإجابات إلى الشخصية: كيف تُقرأ البيانات؟</h3>
+      <p>بعد الجمع لا نكتب الشخصية فورًا بل نقرأ الإجابات بحثًا عن نمط، ونفرّق بين ما قالوه صريحًا وما استنتجناه وما افترضناه؛ والثالث يُعلَّم بأنه افتراض، لأن الافتراض الذي يُقدَّم كأنه بيان أخطر خطأ في هذا العمل.</p>
+      <p>ثم تُكتب بطاقة: اسم وصفي، وجملة هدف، وثلاثة سلوكيات، وعائقان، وسطر عن الجهاز؛ والسطر الأخير هو القرارات المشتقة، فإن لم نكتب تحته قرارًا فالشخصية ناقصة.</p>
+    </section>
+
+    <section class="sec" id="s2-5">
+      <h3><span class="idx">2-5</span> المخطط الهيكلي: ترتيب العناصر قبل كتابة سطر واحد</h3>
+      <p>المخطط الهيكلي رسم يحدد مواضع العناصر وأحجامها النسبية دون ألوان ولا صور نهائية، وهو خطوة تفكير لا تجميل: حين ترسم مستطيلًا مكان العنوان ومربعًا مكان الصورة، تُجبر نفسك على أن تقرر ما يستحق أعلى الصفحة.</p>
+      <p>وله درجتان: منخفض الدقة باليد لمناقشة الترتيب، وعالي الدقة يحدد النصوص التقريبية وأحجام الأزرار. والخطأ أن يبدأ الطالب بالعالي فينفق وقته في المسافات قبل أن يتأكد من الترتيب؛ والأفضل أن يُعرض المنخفض على شخص آخر ليقرأه ويقول ما فهمه، فإن فهم غير ما قصدنا فالخطأ في الترتيب.</p>
+      <p>ويحدد خمسة أمور: تسلسل القراءة، والأولويات، والتجمعات، والمسار وكم خطوة فيه، وما يحدث حين يخطئ المستخدم. والمخطط الذي لا يجيب عن «كم نقرة يحتاجها؟» رسم جمالي فقط.</p>
+    </section>
+
+    <section class="sec" id="s2-6">
+      <h3><span class="idx">2-6</span> من الشخصية إلى المخطط: قرار يُشتق من وصف</h3>
+      <p>على الشخصية السابقة: طالب يفتح من الهاتف في وقت قصير وهدفه معرفة الموعد، فالتخطيط عمود واحد، والموعد والمكان قبل أي مقدمة، وصفحة خفيفة بالصور، وعنوان الموعد بوزن خط مختلف لا بلون فقط.</p>
+      <p>ولو كان طالبًا يفتح من الحاسوب ويقارن بين نشاطين لتغيّرت القرارات: تخطيط أوسع وجدول مقارنة. والقرار يعتمد على أي الاثنين أكثر، وهو سؤال تجيب عنه البيانات لا الذوق.</p>
+    </section>
+
+    <div class="callout">
+      <p class="lbl">خلاصة الجزء الثاني</p>
+      <p>التصميم يبدأ من مستخدم محدد، والشخصية تثبته في النقاش، والمخطط ترجمتها المكانية. وقيمة الأداتين بعدد القرارات التي اشتققناها منهما لا بعدد الصفحات التي كتبناها عنهما. ويبقى سؤال: كيف نجعل الصفحة واضحة ومريحة للعين؟</p>
+    </div>
+
+    <div class="pagenav">
+      <a href="#part-1">
+        <span class="dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg> السابق</span>
+        <span class="lbl">الجزء الأول</span>
+      </a>
+      <a href="#part-3">
+        <span class="dir">التالي <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+        <span class="lbl">الجزء الثالث</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PART 3 ================= -->
+<section class="page" id="part-3" aria-label="الجزء الثالث">
+  <div class="wrap">
+    <div class="art-head">
+      <span class="n">الجزء الثالث</span>
+      <h1>مبادئ CRAP وسهولة الاستخدام</h1>
+      <p>أثر التباين والتكرار والمحاذاة والتقارب في الشكل البصري</p>
+    </div>
+
+    <div class="chips" aria-label="محاور الجزء الثالث">
+      <button class="chip" type="button" data-scroll="s3-1">تمهيد</button>
+      <button class="chip" type="button" data-scroll="s3-2">التباين</button>
+      <button class="chip" type="button" data-scroll="s3-3">التكرار</button>
+      <button class="chip" type="button" data-scroll="s3-4">المحاذاة</button>
+      <button class="chip" type="button" data-scroll="s3-5">التقارب</button>
+      <button class="chip" type="button" data-scroll="s3-7">الحدود</button>
+    </div>
+
+    <section class="sec" id="s3-1">
+      <h3><span class="idx">3-1</span> تمهيد: لماذا تبدو بعض الصفحات مرتبة وأخرى مبعثرة؟</h3>
+      <p>لكل منا انطباع فوري عند فتح صفحة: هذه مرتبة وهذه مبعثرة. والانطباع يبدو ذوقيًا، لكنه نتيجة قراءة سريعة لبنية الشاشة قبل قراءة كلمة: العين تبحث عن نظام، أين تبدأ المجموعات وأين تصطف العناصر؛ وحين تجده تستريح، وحين لا تجده تنفق جهدها في فهم الشاشة لا المحتوى.</p>
+      <p>ومبادئ CRAP محاولة لتسمية هذا النظام في أربع قواعد: التباين، والتكرار، والمحاذاة، والتقارب. صاغتها روبن ويليامز لغير المتخصصين، وقدّمتها كقواعد يمكن فحصها لا كذوق شخصي.</p>
+    </section>
+
+    <section class="sec" id="s3-2">
+      <h3><span class="idx">3-2</span> التباين: أن يختلف الشيء عن جاره اختلافًا مقصودًا</h3>
+      <p>التباين هو الفرق بين عنصرين متجاورين في اللون أو الحجم أو الوزن أو المسافة. ووظيفته التمييز لا الزينة: أن يعرف المستخدم فورًا ما العنوان وما المتن، وما الزر وما النص العادي. والضعيف يجعل شيئين مختلفين في الوظيفة متشابهين في الشكل، فيتوقف المستخدم ليفكر.</p>
+      <p>وأكثر أخطائه في صفحات الطلاب ثلاثة: عنوان بحجم قريب من المتن فيبدو النص كتلة واحدة؛ ونص رمادي فاتح على خلفية بيضاء بدعوى أنه أنيق فيصعب قراءته في ضوء النهار؛ وزر بلون قريب من الخلفية يمر عليه المستخدم دون أن يلحظ أنه قابل للضغط.</p>
+      <p>وله حد أدنى منشور في إرشادات الوصول إلى المحتوى (WCAG 2.2): أربعة ونصف إلى واحد للنص العادي، وأقل قليلًا للنص الكبير. والصفحة التي تخالفه تبدو جميلة على شاشة المصمم في غرفة مظلمة، وتصبح غير مقروءة على هاتف طالب في الشارع.</p>
+    </section>
+
+    <section class="sec" id="s3-3">
+      <h3><span class="idx">3-3</span> التكرار: وحدة بصرية تجعل الصفحات تتحدث لغة واحدة</h3>
+      <p>التكرار إعادة استخدام العناصر نفسها في المواضع المتشابهة: اللون نفسه للأزرار، والحجم نفسه للعناوين من المستوى نفسه، والمسافة نفسها بين الأقسام. ووظيفته أن يخفف عبء التعلم: حين يتعلم المستخدم مرة أن الزر الأزرق يعني إجراءً أساسيًا، لا يحتاج أن يتعلم ذلك في كل صفحة.</p>
+      <p>ولا يعني التطابق الممل بل الاتساق: تختلف الأقسام في المحتوى وتتفق في الهيكل البصري. وفي عمل جماعي لخمسة طلاب يصبح مسألة تنظيم: إن اختار كل طالب لونه وخطه، أنتج الفريق خمس صفحات لا تجتمع في بحث؛ ولهذا يُتفق قبل الكتابة على لونين وخطين وثلاثة أحجام.</p>
+    </section>
+
+    <section class="sec" id="s3-4">
+      <h3><span class="idx">3-4</span> المحاذاة: خطوط غير مرئية تربط العناصر</h3>
+      <p>المحاذاة أن تصطف العناصر على خطوط واحدة: حافة يمين واحدة للنصوص، وحافة علوية واحدة للبطاقات. وهي من أقل المبادئ ظهورًا وأكثرها أثرًا، لأن المستخدم لا يرى الخطوط نفسها بل نتيجتها: صفحة تبدو مستقرة أو صفحة تبدو مائلة.</p>
+      <p>والخاطئة لا تُلاحظ بسهولة وإنما تُحَس: حين يوضع كل عنصر في موضع قريب من موضعه الصحيح يبدو التصميم مهملًا دون أن يعرف الناظر السبب، وهذا ما يحدث مع السحب والإفلات فتخرج الصفحة وفيها عشرة خطوط بدل خط واحد.</p>
+    </section>
+
+    <section class="sec" id="s3-5">
+      <h3><span class="idx">3-5</span> التقارب: القرب المكاني يعني العلاقة</h3>
+      <p>التقارب أن توضع العناصر المترابطة قريبة ويُترك فراغ بين المجموعات. وهو يعمل على مسافة لا على شكل، ويجيب عن سؤال المستخدم الأول عند مسح الصفحة: ما الذي يخص ما؟</p>
+      <p>والخطأ الشائع توزيع المسافات بالتساوي، فلا يعرف المستخدم أين ينتهي عنوان ويبدأ آخر. والتصحيح أن تكون المسافة بين العنوان ومحتواه أقل من المسافة بين القسم والذي يليه، وبهذه القاعدة وحدها تتحول صفحة مبعثرة إلى صفحة ذات هيكل مفهوم.</p>
+      <p>ويربط جيف جونسون هذا بمبدأ معرفي: الأشياء القريبة يُفهم أنها من مجموعة واحدة، ولهذا قد يقرأ المستخدم سطرًا على أنه تابع للعنوان الذي فوقه وهو تابع للذي تحته.</p>
+    </section>
+
+    <section class="sec" id="s3-6">
+      <h3><span class="idx">3-6</span> تطبيق المبادئ على صفحة تشرح المبادئ</h3>
+      <p>المطلوب الثالث في المشروع صفحة تشرح مبادئ CRAP، وفي هذا مفارقة: الصفحة التي تشرح التباين يجب أن تكون واضحة التباين، والتي تشرح المحاذاة يجب أن تكون محاذاة نفسها. فالصفحة تصبح دليلًا على صحتها، وأي خطأ فيها يُقرأ ضد ما تقوله.</p>
+      <p>وتُبنى على أربعة أقسام بالهيكل نفسه: اسم المبدأ وتعريفه ومثال مضاد ومثال صحيح.</p>
+    </section>
+
+    <section class="sec" id="s3-7">
+      <h3><span class="idx">3-7</span> أثر المبادئ على سهولة الاستخدام، وحدودها</h3>
+      <p>أثرها في ثلاثة أمور: سرعة العثور على المعلومة لأن الصفحة تُقرأ بالمسح السريع، وتقليل الخطأ لأن الزر المختلف عن النص المجاور يقلل احتمال الضغط على الخطأ، وتقليل الجهد الذهني فيبقى من طاقة المستخدم ما يكفي لفهم المحتوى.</p>
+      <p>ولها حدود: هي قواعد للوضوح لا للجمال، والصفحة التي تلتزمها كلها قد تبدو صحيحة ومملة؛ ولا تعوّض عن محتوى ضعيف؛ وتحتاج اختبارًا مع مستخدمين حقيقيين، لأن ما يبدو متباينًا على شاشة قد لا يكون كذلك على أخرى.</p>
+    </section>
+
+    <div class="callout">
+      <p class="lbl">خلاصة الجزء الثالث</p>
+      <p>مبادئ CRAP أدوات لتنظيم انتباه المستخدم: التباين يقول ما المهم، والتكرار يعلّمه لغة الصفحة مرة واحدة، والمحاذاة تريح عينه بخط ثابت، والتقارب يخبره بما يخص ما. وحين تعمل معًا تصبح الصفحة مفهومة قبل أن تُقرأ. ويبقى سؤال: كيف نعرف أنها ناجحة عند المستخدمين؟</p>
+    </div>
+
+    <div class="pagenav">
+      <a href="#part-2">
+        <span class="dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg> السابق</span>
+        <span class="lbl">الجزء الثاني</span>
+      </a>
+      <a href="#part-4">
+        <span class="dir">التالي <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+        <span class="lbl">الجزء الرابع</span>
+      </a>
+    </div>
+  </div>
+</section>
+<!-- ================= PART 4 ================= -->
+<section class="page" id="part-4" aria-label="الجزء الرابع">
+  <div class="wrap">
+    <div class="art-head">
+      <span class="n">الجزء الرابع</span>
+      <h1>التقييم الكمي والنوعي</h1>
+      <p>مقياس واحد من كل نوع للحكم على نجاح الموقع</p>
+    </div>
+
+    <div class="chips" aria-label="محاور الجزء الرابع">
+      <button class="chip" type="button" data-scroll="s4-1">تمهيد</button>
+      <button class="chip" type="button" data-scroll="s4-2">المقاييس الكمية</button>
+      <button class="chip" type="button" data-scroll="s4-3">المقاييس النوعية</button>
+      <button class="chip" type="button" data-scroll="s4-4">لماذا الاثنان</button>
+      <button class="chip" type="button" data-scroll="s4-5">الاستطلاع</button>
+    </div>
+
+    <section class="sec" id="s4-1">
+      <h3><span class="idx">4-1</span> تمهيد: من قال إن الموقع ناجح؟</h3>
+      <p>بعد أن عرفنا المستخدم ورتبنا العناصر وضبطنا الشكل البصري، تبقى خطوة يهملها كثير من الطلاب: كيف نعرف أن ما صنعناه ناجح؟ الجواب السهل «لأنه يعجبنا» لا يصلح، لأن المصمم آخر من يحكم على تصميمه؛ والجواب الأصعب أن نسأل المستخدمين، وهو ناقص إذا تُرك بلا معيار.</p>
+      <p>ولهذا يحتاج الحكم مقياسين: كمي يعطي رقمًا يمكن مقارنته قبل التغيير وبعده، ونوعي يعطي سببًا لما وراء الرقم.</p>
+    </section>
+
+    <section class="sec" id="s4-2">
+      <h3><span class="idx">4-2</span> المقاييس الكمية: أرقام تُقاس لا تُحكى</h3>
+      <p>المقياس الكمي يُعبَّر عنه برقم يُجمع بالطريقة نفسها في كل مرة، فيمكن مقارنته بنفسه عبر الزمن أو بموقع آخر. وأشهر أمثلته: زمن التحميل، وعدد النقرات اللازمة لإنجاز مهمة، ومعدل مغادرة الصفحة بلا تفاعل.</p>
+      <p>وزمن التحميل أوضحها: المدة بين طلب الصفحة وظهور المحتوى الذي جاء المستخدم من أجله. وهو موضوعي وقابل للتكرار، ويقاس بأدوات مجانية مثل Lighthouse وخدمة PageSpeed Insights. والمهم أن يُفهم على أنه زمن إحساس لا زمن ملف: المستخدم لا يهمه متى انتهى تحميل آخر صورة في الأسفل، بل متى رأى شيئًا يستطيع قراءته.</p>
+      <p>لكن الرقم لا يقول لماذا: قد يقيس الموقع زمن تحميل ممتازًا ويغادره المستخدم لأنه لم يجد ما يبحث عنه.</p>
+    </section>
+
+    <section class="sec" id="s4-3">
+      <h3><span class="idx">4-3</span> المقاييس النوعية: كلام يُفهم ولا يُعد</h3>
+      <p>المقياس النوعي يصف ولا يعد: عبارة يقولها المستخدم، أو صعوبة يلاحظها الباحث عليه، أو سبب يذكره. وقيمته أنه يكشف ما لا يكشفه الرقم لأنه يعبّر عن التجربة بلغة المستخدم نفسه.</p>
+      <p>وأشهر صيغه مقياس ليكرت: عبارة يختار لها المستخدم درجة من خمس بين «أوافق بشدة» و«لا أوافق بشدة»، فتصبح قابلة للمقارنة بين موقعين أو نسختين. وله شرطان: عبارة محددة، فـ«هل أعجبك الموقع؟» لا يفيد و«هل وجدت رابط التسجيل بسهولة؟» يفيد؛ وتعليق حر يفسر الدرجة، فدرجة متوسطة قد تخفي نصف مستخدمين مرتاحين ونصفًا غاضبين.</p>
+      <p>والملاحظة أقواها: يجلس الباحث بجوار المستخدم ويطلب منه إنجاز مهمة محددة، ثم يسجل أين نظر أولًا وأين توقف. وقوتها أنها تكشف الفرق بين ما يقوله المستخدم عن نفسه وما يفعله فعلًا، فكثيرون يقولون إن الصفحة واضحة ثم يضيعون فيها أمام أعيننا. ويحتاج الاختبار مهمة محددة وحياد الباحث، فلا يشرح ولا يساعد لأن المساعدة تفسد القياس.</p>
+    </section>
+
+    <section class="sec" id="s4-4">
+      <h3><span class="idx">4-4</span> لماذا يحتاج الحكم إلى المقياسين معًا؟</h3>
+      <p>المقياس الكمي يجيب عن «كم؟» والنوعي عن «لماذا؟»، وكل واحد يعطي نصف الحقيقة. وأربع حالات توضح ذلك: رقم جيد وكلام جيد، وهي التي نريدها؛ ورقم سيئ وكلام سيئ، وهي أوضح الحالات؛ ورقم جيد وكلام سيئ، وهي الأهم، لأن الصفحة السريعة قد يقول مستخدموها إنهم لم يفهموا ما يفعلونه، وهذه تكشف خطأ الاعتقاد بأن السرعة هي النجاح؛ ورقم سيئ وكلام جيد، والرضا القائم على الصبر ليس رضا مستقرًا.</p>
+      <p>ومن هنا تعريف قابلية الاستخدام في ISO 9241-11: الفاعلية في إنجاز المهمة، والكفاءة في استهلاك الوقت والجهد، والرضا. والفاعلية والكفاءة تقاسان بأساليب كمية، والرضا بأساليب نوعية في الأغلب، أي أن المعيار نفسه يفرض الجمع بينهما.</p>
+    </section>
+
+    <section class="sec" id="s4-5">
+      <h3><span class="idx">4-5</span> استطلاع مقارنة بين موقعين: التصميم الكامل</h3>
+      <p>المطلوب الرابع في المشروع تصميم استطلاع إلكتروني قصير لتقييم موقعي Google وYahoo بأربعة أسئلة عن سرعة التحميل وسهولة التنقل والاستجابة والتغذية الراجعة، وسؤالين عن الإيجابيات والسلبيات، ثم عرض النتائج في رسم بياني واحد.</p>
+      <div class="tblwrap">
+        <table>
+          <caption>الجدول (2): بنية استطلاع المقارنة بين الموقعين</caption>
+          <thead>
+            <tr><th>م</th><th>السؤال</th><th>نوعه</th><th>ما يقيسه</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>إلى أي مدى تفتح صفحة الموقع بسرعة على جهازك؟</td><td>درجة من 1 إلى 5</td><td>الإحساس بالسرعة</td></tr>
+            <tr><td>2</td><td>إلى أي مدى تجد الطريق إلى ما تبحث عنه واضحًا؟</td><td>درجة من 1 إلى 5</td><td>سهولة التنقل وبنية المعلومات</td></tr>
+            <tr><td>3</td><td>إلى أي مدى يستجيب الموقع لما تفعله دون تعليق؟</td><td>درجة من 1 إلى 5</td><td>الاستجابة، وهي جزء من الكفاءة</td></tr>
+            <tr><td>4</td><td>إلى أي مدى يخبرك الموقع بما حدث بعد كل خطوة؟</td><td>درجة من 1 إلى 5</td><td>التغذية الراجعة وثقة المستخدم</td></tr>
+            <tr><td>5</td><td>ما أفضل شيء في هذا الموقع من وجهة نظرك؟</td><td>مفتوح</td><td>نقاط القوة كما يراها المستخدم</td></tr>
+            <tr><td>6</td><td>ما الذي أزعجك فيه، وما الذي تقترح تغييره؟</td><td>مفتوح</td><td>أسباب الضعف ومادة التحسين</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">اسحب الجدول أفقيًا لو ظهر مقطوعًا على الشاشة.</p>
+      <p>وكل سؤال يخص جانبًا واحدًا ويبدأ بـ«إلى أي مدى» ليسمح بدرجة لا بنعم أو لا، والسؤالان المفتوحان هما اللذان يفسران الأرقام. وبعد الجمع يُحسب لكل سؤال متوسط الدرجات في كل موقع، ثم يُرسم عمودان لكل سؤال، ويُكتب تحته عدد المشاركين.</p>
+    </section>
+
+    <section class="sec" id="s4-6">
+      <h3><span class="idx">4-6</span> كيف نقرأ المقارنة دون مبالغة؟</h3>
+      <p>أول ما يُقال عند قراءة المقارنة: من أجاب؟ فاستطلاع أجابه عشرة من طلبة المدرسة لا يمثل مستخدمي الإنترنت وإنما فئة قريبة منا، والفرق الصغير ليس فرقًا.</p>
+      <p>وأخيرًا فالاستطلاع يقيس الإحساس لا الأداء، وحكم المشارك على السرعة إحساسه بها وقد يخالف قياس الأدوات، وهذا مقياس مفيد لأن التجربة تهمنا كما يشعر بها.</p>
+    </section>
+
+    <div class="callout">
+      <p class="lbl">خلاصة الجزء الرابع</p>
+      <p>نجاح الموقع لا يُحكم عليه بمقياس واحد: الكمي يعطي رقمًا قابلًا للمقارنة لكنه لا يفسر، والنوعي يعطي سببًا لكنه يحتاج معيارًا حتى لا يتحول إلى انطباع. والجمع بينهما هو ما يطلبه تعريف قابلية الاستخدام. ويبقى السؤال: كيف نصلح ما قسناه دون أن نفسد ما كان صالحًا؟</p>
+    </div>
+
+    <div class="pagenav">
+      <a href="#part-3">
+        <span class="dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg> السابق</span>
+        <span class="lbl">الجزء الثالث</span>
+      </a>
+      <a href="#part-5">
+        <span class="dir">التالي <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+        <span class="lbl">الجزء الخامس</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PART 5 ================= -->
+<section class="page" id="part-5" aria-label="الجزء الخامس">
+  <div class="wrap">
+    <div class="art-head">
+      <span class="n">الجزء الخامس</span>
+      <h1>دورة PDCA والتحسين التكراري</h1>
+      <p>كيف نرفع رضا المستخدمين خطوة بخطوة؟</p>
+    </div>
+
+    <div class="chips" aria-label="محاور الجزء الخامس">
+      <button class="chip" type="button" data-scroll="s5-1">تمهيد</button>
+      <button class="chip" type="button" data-scroll="s5-2">المراحل الأربع</button>
+      <button class="chip" type="button" data-scroll="s5-3">التخطيط</button>
+      <button class="chip" type="button" data-scroll="s5-4">التنفيذ</button>
+      <button class="chip" type="button" data-scroll="s5-5">التحقق</button>
+      <button class="chip" type="button" data-scroll="s5-6">التطوير</button>
+      <button class="chip" type="button" data-scroll="s5-7">تطبيق كامل</button>
+    </div>
+
+    <section class="sec" id="s5-1">
+      <h3><span class="idx">5-1</span> تمهيد: من التصميم مرة واحدة إلى التحسين المستمر</h3>
+      <p>أغلب ما يصنعه الطالب في المدرسة يُصنع مرة واحدة: يكتب البحث، ويسلمه، وينتهي الأمر. أما الويب فلا يعمل هكذا، لأن المستخدمين يتغيرون، والنسخة الأولى من أي واجهة ليست إلا بداية. ولهذا فسؤال هذا الجزء ليس «كيف نصمم صفحة جيدة؟» بل «كيف نحسّن صفحة قائمة بخطوات صغيرة يمكن تكرارها؟».</p>
+    </section>
+
+    <section class="sec" id="s5-2">
+      <h3><span class="idx">5-2</span> الدورة: أصلها ومراحلها الأربع</h3>
+      <p>الجواب هو دورة التحسين المستمر المعروفة بـPDCA. تُنسب إلى والتر شوهارت ثم اشتهرت بفضل دبليو إدواردز ديمنغ، وأساس فكرتها أن التحسين لا يأتي من قرار كبير واحد بل من تكرار منتظم لدورات صغيرة يمكن قياس أثرها وعكسها إن فشلت.</p>
+      <div class="tblwrap">
+        <table>
+          <caption>الجدول (3): مراحل الدورة في تصميم الواجهات</caption>
+          <thead>
+            <tr><th>المرحلة</th><th>السؤال الذي تجيب عنه</th><th>المخرج المطلوب</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>خطّط</td><td>ما المشكلة الواحدة التي نعالجها؟ وكيف نعرف أننا نجحنا؟</td><td>مشكلة محددة، وهدف قابل للقياس، ومقياس واحد للنجاح</td></tr>
+            <tr><td>نفّذ</td><td>ما التغيير الواحد الذي سنجربه؟ وفي أي جزء من الصفحة؟</td><td>تغيير محدود قابل للعكس، ولقطة شاشة للحالة قبله</td></tr>
+            <tr><td>تحقّق</td><td>هل تغيّر المقياس؟ وماذا قال المستخدمون؟</td><td>قراءة المقياس قبل وبعد، وملاحظات ثلاثة مستخدمين</td></tr>
+            <tr><td>طوّر</td><td>هل نثبّت التغيير أم نعدله أم نلغيه؟</td><td>قرار مكتوب بسببه، ومشكلة جديدة للدورة القادمة</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sec" id="s5-3">
+      <h3><span class="idx">5-3</span> التخطيط: أن تُحوَّل الشكوى إلى مشكلة قابلة للعمل</h3>
+      <p>أصعب مرحلة هي الأولى، لأنها تحوّل شكوى عامة إلى مشكلة محددة: «الموقع سيئ» لا يعمل بها أحد، أما «الزائر لا يجد رابط التسجيل لأنه في أسفل الصفحة بلون قريب من النص» فتحدد المكان والسبب وتشير إلى التغيير المطلوب.</p>
+      <p>ولماذا مشكلة واحدة لا خمسًا؟ لأن التغييرات المتعددة تجعل التحقق مستحيلًا: إن تحسّن المقياس لا نعرف أي تغيير سبب التحسن. ولاختيار المشكلة معياران: أن تكون مزعجة لمستخدمين حقيقيين لا للمصمم، وأن تكون قابلة للمعالجة بتغيير في حدود ما نستطيعه.</p>
+      <p>ومنها يُشتق هدف قابل للقياس: «تحسين سهولة الاستخدام» ليس هدفًا، أما «أن يجد الزائر رابط التسجيل دون تمرير الصفحة» فهدف يمكن ملاحظته، ويُشتق منه مقياس واحد يُختار قبل التنفيذ، وهذا يمنع أن يبحث الفريق بعده عن رقم يبدو أفضل ليعلن النجاح.</p>
+    </section>
+
+    <section class="sec" id="s5-4">
+      <h3><span class="idx">5-4</span> التنفيذ: تغيير واحد صغير قابل للعكس</h3>
+      <p>المبدأ أن يكون التغيير صغيرًا حتى يُنجز سريعًا، ومحدودًا حتى يسهل ربطه بالنتيجة، وقابلًا للعكس حتى لا نخسر شيئًا إن أضرّ. والطالب ينفذ تغييره في دقائق: يرفع رابط التسجيل إلى أعلى الصفحة أو يزيد حجم خطه.</p>
+      <p>وقبل التنفيذ تُسجَّل الحالة الأصلية بلقطة شاشة من الجهاز الذي يستخدمه المستخدم المستهدف لا من شاشة المصمم الكبيرة، لأن المشكلة قد لا تظهر عليها، ويُكتب ما سيُغيَّر بالضبط قبل تغييره.</p>
+    </section>
+
+    <section class="sec" id="s5-5">
+      <h3><span class="idx">5-5</span> التحقق: كيف نعرف أن التغيير نجح؟</h3>
+      <p>التحقق فصل بين ما نظنه وما نعرفه: نعود إلى المقياس الذي اخترناه فنقيسه بعد التغيير ونقارنه بقيمته قبله. وفي المشروع طريقة متاحة: أن يُسأل ثلاثة أشخاص من الفئة المستهدفة سؤالًا محددًا مثل «أين تضغط لتسجيل اسمك في النشاط؟». وثلاثة ليسوا عينة إحصائية، لكنهم كافون لاكتشاف الأخطاء الواضحة، وهذا ما تقوله أدبيات اختبار قابلية الاستخدام.</p>
+      <p>وشرط التحقق الأمين أن تُقبل النتيجة السيئة: إن لم يجد المشاركون الرابط فالفرضية فشلت، ولا يجوز أن نفسرها بأنهم لم ينتبهوا. ويُجمع هنا بين مقياسين: كمي كزمن الوصول، ونوعي كملاحظة ما قاله المشارك؛ فالرقم يقول هل تغيّر شيء، والملاحظة تقول لماذا.</p>
+    </section>
+
+    <section class="sec" id="s5-6">
+      <h3><span class="idx">5-6</span> التطوير: تثبيت النجاح أو تعديل المسار</h3>
+      <p>في المرحلة الأخيرة يُتخذ قرار مكتوب بسببه، وأمامه ثلاثة احتمالات: تثبيت التغيير لأنه حقق الهدف، أو تعديله لأن أثره كان جزئيًا، أو إلغاؤه لأنه لم يحقق شيئًا أو أضرّ بجانب آخر، وهذا قرار مشروع وليس فشلًا لأن الدورة وُجدت لاختبار الفروض لا لتبريرها.</p>
+      <p>ثم تُسجَّل الدورات في جدول: المشكلة والتغيير والمقياس والنتيجة والقرار.</p>
+    </section>
+
+    <section class="sec" id="s5-7">
+      <h3><span class="idx">5-7</span> تطبيق متكامل على موقع تعليمي</h3>
+      <p><b>في التخطيط:</b> عنوان الدرس غير واضح، فيقرأ الطالب سطورًا كثيرة ليعرف هل الصفحة تخص درسه؛ والهدف أن يعرف اسم الدرس خلال أول خمس ثوانٍ؛ ومقياس النجاح أن يجيب ثلاثة من خمسة مشاركين إجابة صحيحة عن «ما اسم الدرس في هذه الصفحة؟» بعد نظرة سريعة.</p>
+      <p><b>وفي التنفيذ:</b> تكبير العنوان ووضعه أعلى الصفحة، مع لقطة قبله تُظهر أنه لا يكاد يُرى بين النصوص. <b>وفي التحقق:</b> يُقاس زمن الإجابة وصحتها، ويُسأل كل مشارك «ما أول شيء لاحظته؟»؛ فإن أجابوا بالصورة أو القائمة الجانبية فالفرضية لم تنجح. <b>وفي التطوير:</b> يُثبَّت التغيير إن نجح، ثم تُفتح دورة جديدة كصعوبة الوصول إلى ملف الدرس.</p>
+      <p>وترفع الدورة رضا المستخدمين من ثلاث جهات: كل تغيير نابع من مشكلة لاحظها مستخدم لا من ذوق المصمم، وأثره يُقاس فيصبح بالإمكان إثبات الفائدة، والمستخدم يرى الموقع يتحسن فيكتسب ثقة.</p>
+    </section>
+
+    <div class="callout">
+      <p class="lbl">خلاصة الجزء الخامس</p>
+      <p>دورة PDCA تعطي التصميم منهجًا للتحسين بدل الإصلاح العشوائي، وقوتها في قيودها: مشكلة واحدة، وتغيير واحد، ومقياس واحد قبل التنفيذ، وقرار مكتوب بسببه. وأهم مراحلها التخطيط، لأن صياغة المشكلة تحديدًا دقيقًا نصف الحل. وبهذا يكتمل المسار: من الطبقات الثلاث إلى المستخدم والعناصر، إلى الشكل البصري، إلى القياس، إلى دورة تجعل كل قياس خطوة تالية.</p>
+    </div>
+
+    <div class="pagenav">
+      <a href="#part-4">
+        <span class="dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg> السابق</span>
+        <span class="lbl">الجزء الرابع</span>
+      </a>
+      <a href="#conclusion">
+        <span class="dir">التالي <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+        <span class="lbl">الخاتمة</span>
+      </a>
+    </div>
+  </div>
+</section>
+<!-- ================= CONCLUSION ================= -->
+<section class="page" id="conclusion" aria-label="الخاتمة">
+  <div class="wrap">
+    <div class="art-head">
+      <span class="n">الخاتمة</span>
+      <h1>النتائج والتوصيات</h1>
+      <p>خلاصة الأجزاء الخمسة، وما بقي خارج البحث</p>
+    </div>
+
+    <section class="sec">
+      <h3>النتائج</h3>
+      <p>بعد الأجزاء الخمسة يمكن تلخيص نتائج البحث في الآتي:</p>
+      <ol>
+        <li>الواجهة تُبنى بثلاث طبقات لكل منها وظيفة تخدم المستخدم: HTML للبنية، وCSS للمظهر، وJavaScript للسلوك.</li>
+        <li>فصل الطبقات ليس تنظيمًا تقنيًا للراحة، بل يخدم سرعة ظهور المحتوى، وثبات التصرف المتوقع، وسهولة تصحيح الخطأ.</li>
+        <li>التصميم يبدأ من مستخدم محدد لا من ذوق المصمم، وشخصية المستخدم أداة تثبيت هذا المستخدم في النقاش الجماعي.</li>
+        <li>المخطط الهيكلي ترجمة مكانية للشخصية، والبدء به منخفض الدقة يوفر وقتًا أكبر من البدء بالتنسيق.</li>
+        <li>مبادئ CRAP تنظّم انتباه المستخدم، ونسب التباين في WCAG تجعل الحكم على الوضوح قابلًا للقياس، وهي قواعد للوضوح لا للجمال.</li>
+        <li>الحكم على نجاح الموقع يحتاج مقياسين: كمي كزمن التحميل، ونوعي كالاستبيان أو الملاحظة؛ فحكم بمقياس واحد ناقص لأن الرقم لا يفسر والانطباع لا يقارن.</li>
+        <li>دورة PDCA تحوّل التحسين من إصلاح عشوائي إلى منهج قابل للتكرار، وقوتها في قيودها: مشكلة واحدة، وتغيير واحد، ومقياس واحد قبل التنفيذ، وقرار مكتوب بسببه.</li>
+      </ol>
+    </section>
+
+    <section class="sec">
+      <h3>التوصيات</h3>
+      <ol>
+        <li>أن يُدرَّب طلبة الثانوي على قراءة الواجهات لا على استخدامها فقط، بأن يحكموا على صفحة أو تطبيق بمعايير معلنة: أين الهدف؟ وكم خطوة إليه؟</li>
+        <li>أن يُدرج اختبار المستخدم المصغر في مشروعات الطلاب ولو بثلاثة أشخاص، لأنه يكشف الأخطاء الكبرى بتكلفة معدومة.</li>
+        <li>أن تُكتب نصوص الواجهات المدرسية بلغة قصيرة، وأن يوضع الموعد والمكان ورابط التسجيل في أعلى الصفحة.</li>
+        <li>أن تُبنى صفحات الأنشطة والخدمات المدرسية لتعمل على الهاتف أولًا، لأن أكثر الطلبة يفتحونها منه في أوقات قصيرة.</li>
+        <li>أن يُسجّل كل فريق دورات التحسين في جدول: المشكلة، والتغيير، والمقياس، والنتيجة، والقرار؛ فهذا يحوّل المشروع من واجب إلى خبرة تبقى.</li>
+        <li>أن تُتذكر مصادر التصميم في المشروعات المدرسية كما تُتذكر مصادر البحث النظري، لأن قرارات الواجهة معرفة منشورة.</li>
+      </ol>
+    </section>
+
+    <div class="callout alt">
+      <p class="lbl">ما لم يغطه البحث</p>
+      <p>من الأمانة أن يُذكر ما بقي خارج هذا العمل. لم يُجرِ الفريق قياسًا كميًا واسعًا على عينة كبيرة، فالمقاييس الكمية هنا معايير منشورة أو أوصاف لطرق قياس لا نتائج إحصائية. ولم يُمتحن الموقع على مستخدمين من خارج المدرسة، ولم يتناول البحث الجانب الأمني ولا الأداء المتقدم ولا تطبيقات الهاتف، وكلها امتدادات لعمل لاحق.</p>
+    </div>
+
+    <div class="pagenav">
+      <a href="#part-5">
+        <span class="dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg> السابق</span>
+        <span class="lbl">الجزء الخامس</span>
+      </a>
+      <a href="#sources">
+        <span class="dir">التالي <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+        <span class="lbl">المصادر والمراجع</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section class="page" id="sources" aria-label="المصادر والمراجع">
+  <div class="wrap">
+    <div class="art-head">
+      <span class="n">المصادر</span>
+      <h1>قائمة المصادر والمراجع</h1>
+      <p>مرتبة هجائيًا، وبياناتها كاملة كما في البحث حتى يمكن الرجوع إليها والتحقق منها.</p>
+    </div>
+
+    <ol class="srclist">
+      <li><span class="en">Buxton, Bill. <em>Sketching User Experiences: Getting the Design Right and the Right Design</em>. Morgan Kaufmann, 2007.</span></li>
+      <li><span class="en">Cooper, Alan, Robert Reimann, David Cronin and Christopher Noessel. <em>About Face: The Essentials of Interaction Design</em>. 4th ed. Wiley, 2014.</span></li>
+      <li><span class="en">Deming, W. Edwards. <em>Out of the Crisis</em>. MIT Press, 1986.</span></li>
+      <li><span class="en">Garrett, Jesse James. <em>The Elements of User Experience: User-Centered Design for the Web and Beyond</em>. 2nd ed. New Riders, 2010.</span></li>
+      <li><span class="en">Google. <em>Lighthouse: Performance and Accessibility Auditing Tool</em>.</span><a href="https://developer.chrome.com/docs/lighthouse" target="_blank" rel="noopener">developer.chrome.com/docs/lighthouse</a></li>
+      <li><span class="en">International Organization for Standardization. <em>ISO 9241-11:2018, Ergonomics of human-system interaction — Part 11: Usability: Definitions and concepts</em>. ISO, 2018.</span></li>
+      <li><span class="en">Johnson, Jeff. <em>Designing with the Mind in Mind: Simple Guide to Understanding User Interface Design Guidelines</em>. 3rd ed. Morgan Kaufmann, 2021.</span></li>
+      <li><span class="en">Krug, Steve. <em>Don't Make Me Think, Revisited: A Common Sense Approach to Web Usability</em>. 3rd ed. New Riders, 2014.</span></li>
+      <li><span class="en">Moen, Ronald, and Clifford Norman. <em>Evolution of the PDCA Cycle</em>. Paper, 2009.</span></li>
+      <li><span class="en">Mozilla. <em>MDN Web Docs: HTML, CSS and JavaScript</em>.</span><a href="https://developer.mozilla.org" target="_blank" rel="noopener">developer.mozilla.org</a></li>
+      <li><span class="en">Nielsen, Jakob. <em>Usability Engineering</em>. Morgan Kaufmann, 1994.</span></li>
+      <li><span class="en">Norman, Don. <em>The Design of Everyday Things</em>. Revised and Expanded Edition. Basic Books, 2013.</span></li>
+      <li><span class="en">Williams, Robin. <em>The Non-Designer's Design Book</em>. 4th ed. Peachpit Press, 2015.</span></li>
+      <li><span class="en">World Wide Web Consortium (W3C). <em>HTML Living Standard</em>.</span><a href="https://html.spec.whatwg.org" target="_blank" rel="noopener">html.spec.whatwg.org</a></li>
+      <li><span class="en">World Wide Web Consortium (W3C). <em>Web Content Accessibility Guidelines (WCAG) 2.2</em>. W3C Recommendation, 2023.</span><a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">w3.org/TR/WCAG22</a></li>
+    </ol>
+
+    <p class="hint">الروابط تنقلك للمصدر الأصلي على الإنترنت. النسخة الورقية من البحث فيها نفس القائمة بدون روابط.</p>
+
+    <div class="pagenav">
+      <a href="#conclusion">
+        <span class="dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg> السابق</span>
+        <span class="lbl">الخاتمة</span>
+      </a>
+      <a href="#home">
+        <span class="dir">الرئيسية <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+        <span class="lbl">رجوع للبداية</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section class="page" id="about" aria-label="عن البحث">
+  <div class="wrap">
+    <div class="art-head">
+      <span class="n">عن البحث</span>
+      <h1>عن البحث وفريق العمل</h1>
+      <p>مشروع بحث دراسي في مادة البرمجة، الصف الثاني الثانوي.</p>
+    </div>
+
+    <dl class="facts">
+      <div class="fact"><dt>عنوان البحث</dt><dd>أثر تطبيق دورة التحسين المستمر (PDCA) ومبادئ التصميم البصري على رضا المستخدمين عن واجهات الويب البسيطة</dd></div>
+      <div class="fact"><dt>المادة</dt><dd>البرمجة</dd></div>
+      <div class="fact"><dt>الصف والفصل</dt><dd>الثاني الثانوي — 4/2</dd></div>
+      <div class="fact"><dt>المدرسة</dt><dd>صلاح سالم الثانوية بنين</dd></div>
+      <div class="fact"><dt>الإشراف</dt><dd>أ / شيماء عبد الواحد</dd></div>
+      <div class="fact"><dt>العام الدراسي</dt><dd>2026 / 2027</dd></div>
+    </dl>
+
+    <section class="sec">
+      <h3>فريق العمل</h3>
+      <p>عُدّ هذا البحث مُجمَّعًا، وتوزعت أجزاؤه الخمسة على أعضاء الفريق على النحو الآتي:</p>
+      <ul class="team">
+        <li><span>محمود هاني أحمد</span><span class="p">الجزء الأول</span></li>
+        <li><span>محمود مصطفى محمود</span><span class="p">الجزء الثاني</span></li>
+        <li><span>محمد هلال ربيع</span><span class="p">الجزء الثالث</span></li>
+        <li><span>عمر هاني محمد</span><span class="p">الجزء الرابع</span></li>
+        <li><span>أحمد ياسر إبراهيم</span><span class="p">الجزء الخامس</span></li>
+      </ul>
+    </section>
+
+    <section class="sec">
+      <h3>عن هذا الموقع</h3>
+      <p>الموقع عرض للبحث نفسه: النص كله من البحث، مقسّمًا على شاشات، مع قائمة مصادر منفصلة وملف PDF كامل. لم تُضف معلومات من خارج البحث، والأمثلة والأرقام كلها كما وردت فيه.</p>
+      <p>صُمم الموقع على أساس قواعد البحث نفسه: تباين واضح، وتكرار ثابت، ومحاذاة واحدة، وتقارب يجمع ما يخص بعضه. ويعمل بدون إنترنت بعد تحميله، لأن كل التنسيق داخله.</p>
+    </section>
+
+    <div class="pagenav">
+      <a href="#home">
+        <span class="dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg> رجوع</span>
+        <span class="lbl">الرئيسية</span>
+      </a>
+      <a href="research.pdf" target="_blank" rel="noopener">
+        <span class="dir">ملف <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span>
+        <span class="lbl">البحث PDF</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="sitefoot">
+  <p><b>UXCODE</b> — كود الواجهة</p>
+  <p>بحث تصميم تجربة المستخدم · الثاني الثانوي · 2026 / 2027</p>
+  <div class="links">
+    <a href="#parts">الأجزاء</a>
+    <a href="#sources">المصادر</a>
+    <a href="#about">عن البحث</a>
+    <a href="research.pdf" target="_blank" rel="noopener">ملف PDF</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  root.classList.remove('no-js');
+
+  var pages = Array.prototype.slice.call(document.querySelectorAll('.page'));
+  var ids = pages.map(function (p) { return p.id; });
+
+  var titles = {
+    home: 'UXCODE',
+    parts: 'أجزاء البحث',
+    intro: 'المقدمة',
+    'part-1': 'الجزء الأول',
+    'part-2': 'الجزء الثاني',
+    'part-3': 'الجزء الثالث',
+    'part-4': 'الجزء الرابع',
+    'part-5': 'الجزء الخامس',
+    conclusion: 'الخاتمة',
+    sources: 'المصادر',
+    about: 'عن البحث'
+  };
+
+  var parents = {
+    parts: 'home',
+    about: 'home',
+    intro: 'parts',
+    'part-1': 'parts',
+    'part-2': 'parts',
+    'part-3': 'parts',
+    'part-4': 'parts',
+    'part-5': 'parts',
+    conclusion: 'parts',
+    sources: 'parts'
+  };
+
+  var barTitle = document.getElementById('barTitle');
+  var backBtn = document.getElementById('backBtn');
+
+  function currentId() {
+    var id = (location.hash || '').replace('#', '');
+    return ids.indexOf(id) >= 0 ? id : 'home';
+  }
+
+  function render() {
+    var id = currentId();
+    pages.forEach(function (p) {
+      p.classList.toggle('active', p.id === id);
+    });
+    document.body.setAttribute('data-route', id);
+    barTitle.textContent = titles[id] || 'UXCODE';
+    document.title = id === 'home' ? 'UXCODE — كود الواجهة' : (titles[id] || 'UXCODE') + ' — UXCODE';
+    window.scrollTo(0, 0);
+    requestAnimationFrame(function () { window.scrollTo(0, 0); });
+    setTimeout(function () { window.scrollTo(0, 0); }, 140);
+  }
+
+  window.addEventListener('hashchange', render);
+  window.addEventListener('load', function () { window.scrollTo(0, 0); });
+  render();
+
+  backBtn.addEventListener('click', function () {
+    var id = currentId();
+    var target = parents[id] || 'home';
+    if (target === id) { target = 'home'; }
+    location.hash = '#' + target;
+  });
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-scroll]') : null;
+    if (!btn) { return; }
+    var el = document.getElementById(btn.getAttribute('data-scroll'));
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+})();
+</script>
 </body>
 </html>
